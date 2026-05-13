@@ -1,12 +1,9 @@
-name: Deploy Production Web App
+name: production deployment
 
 on:
   push:
     branches:
       - main
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   deploy:
@@ -18,19 +15,14 @@ jobs:
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1.2.0
+
         with:
           host: ${{ secrets.EC2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.EC2_SSH_KEY }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_KEY }}
+
           script: |
-            cd ~/student-production-webapp
-
+            cd /home/ubuntu/production-webapp
             git pull origin main
-
             npm install
-
-            pm2 delete student-production-webapp || true
-
-            pm2 start app.js --name student-production-webapp
-
-            pm2 save
+            pm2 restart production-webapp
